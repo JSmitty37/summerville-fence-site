@@ -17,7 +17,7 @@
    Leave BOTH blank to run the form in DEMO mode (shows the success
    message without sending anywhere — handy for local testing).
    ------------------------------------------------------------------ */
-const LEAD_WEBHOOK_URL = ""; // <<< PASTE ZAPIER CATCH HOOK URL HERE
+const LEAD_WEBHOOK_URL = "https://hooks.zapier.com/hooks/catch/24209228/4uy3ir4/"; // Zapier Catch Hook (website leads → Sheet + Gmail + Notion)
 const FORMSPREE_URL    = ""; // <<< OPTIONAL: PASTE FORMSPREE ENDPOINT HERE
 
 /* ------------------------------ Mobile nav ------------------------------ */
