@@ -1,0 +1,115 @@
+# Tells Bing (and other IndexNow engines) which pages changed after GitHub Pages
+# publishes a push to main. Pages here deploys from the main branch root via the
+# built-in pages-build-deployment workflow, so this job starts only after that
+# deploy succeeds. The key file at the repo root proves we own the site.
+# The key is public by design. No secret is required.
+name: IndexNow
+on:
+  workflow_run:
+    workflows: ["pages-build-deployment"]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  ping:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - name: Submit changed pages
+        # A bad ping must not fail the Pages deploy. That deploy already finished.
+        # continue-on-error also covers a script crash. The script itself exits 0.
+        continue-on-error: true
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, urllib.error, urllib.request
+          host = "summervillefencingpros.com"
+          sha = os.environ.get("SHA", "").strip()
+
+          def key_from_file():
+              for name in os.listdir("."):
+                  if not name.endswith(".txt"):
+                      continue
+                  stem = name[:-4]
+                  if not re.fullmatch(r"[A-Za-z0-9-]{8,128}", stem):
+                      continue
+                  try:
+                      text = open(name, encoding="utf-8").read().strip()
+                  except OSError:
+                      continue
+                  if text == stem:
+                      return stem
+              return ""
+
+          def url_for(path):
+              if path.startswith(('node_modules/',)) or not path.endswith(".html"):
+                  return None
+              if path.endswith("/index.html"):
+                  rel = path[: -len("index.html")]
+              elif path == "index.html":
+                  rel = ""
+              else:
+                  rel = path
+              return f"https://{host}/{rel}"
+
+          def changed_urls():
+              if not sha or not re.fullmatch(r"[0-9a-f]{40}", sha):
+                  return []
+              try:
+                  subprocess.check_call(["git", "cat-file", "-e", f"{sha}^"], stdout=subprocess.DEVNULL)
+                  out = subprocess.check_output(
+                      ["git", "diff", "--name-only", f"{sha}^", sha], text=True)
+              except (subprocess.CalledProcessError, FileNotFoundError):
+                  return []
+              urls = []
+              for path in out.split():
+                  url = url_for(path)
+                  if url and os.path.exists(path):
+                      urls.append(url)
+              # Keep order, drop duplicates.
+              return list(dict.fromkeys(urls))
+
+          def sitemap_urls():
+              try:
+                  text = open("sitemap.xml", encoding="utf-8").read()
+              except OSError:
+                  return []
+              return re.findall(r"<loc>\s*(https://[^<]+?)\s*</loc>", text)
+
+          try:
+              key = key_from_file()
+              if not key:
+                  print("IndexNow key file missing; skipping.")
+                  raise SystemExit(0)
+              urls = changed_urls()
+              source = "diff"
+              if not urls:
+                  urls = sitemap_urls()
+                  source = "sitemap.xml"
+              if not urls:
+                  print("No URLs to submit.")
+                  raise SystemExit(0)
+              body = json.dumps({
+                  "host": host,
+                  "key": key,
+                  "keyLocation": f"https://{host}/{key}.txt",
+                  "urlList": urls[:10000],
+              }).encode()
+              req = urllib.request.Request(
+                  "https://api.indexnow.org/indexnow",
+                  data=body,
+                  headers={"Content-Type": "application/json; charset=utf-8"},
+              )
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  print(f"IndexNow {resp.status} via {source}: {len(urls)} URLs")
+          except SystemExit:
+              raise
+          except Exception as exc:
+              print("IndexNow ping failed; Pages deploy is unchanged:", exc)
+              raise SystemExit(0)
+          PY

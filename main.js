@@ -110,6 +110,11 @@ const FORMSPREE_URL    = ""; // <<< OPTIONAL: PASTE FORMSPREE ENDPOINT HERE
         await new Promise(function (r) { setTimeout(r, 500); });
       }
 
+      // GA4 lead event (skipped in demo mode, so tests don't count as leads)
+      if (endpoint && typeof gtag === "function") {
+        gtag("event", "generate_lead", { form_id: form.id || "quote_form", page_path: location.pathname });
+      }
+
       // Success state
       form.querySelectorAll(".field, .field-row, #submit-btn, .consent").forEach(function (el) {
         el.style.display = "none";
