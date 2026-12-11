@@ -17,7 +17,7 @@
    Leave BOTH blank to run the form in DEMO mode (shows the success
    message without sending anywhere — handy for local testing).
    ------------------------------------------------------------------ */
-const LEAD_WEBHOOK_URL = "https://hooks.zapier.com/hooks/catch/24209228/4uy3ir4/"; // Zapier Catch Hook (website leads → Sheet + Gmail + Notion)
+const LEAD_WEBHOOK_URL = "https://hooks.zapier.com/hooks/catch/24209228/wWxq7HnH4IV0ADVm/"; // Zapier Catch Hook (website lead -> email to jackson@wasatchgrowthgroup.com)
 const FORMSPREE_URL    = ""; // <<< OPTIONAL: PASTE FORMSPREE ENDPOINT HERE
 
 /* ------------------------------ Mobile nav ------------------------------ */
@@ -87,12 +87,23 @@ const FORMSPREE_URL    = ""; // <<< OPTIONAL: PASTE FORMSPREE ENDPOINT HERE
 
     try {
       if (endpoint) {
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error("Bad response: " + res.status);
+        if (endpoint === LEAD_WEBHOOK_URL) {
+          // Zapier Catch Hook: URL-encoded "simple" request with no-cors avoids a CORS
+          // preflight. The response is opaque, so a network error is the only failure signal.
+          await fetch(endpoint, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams(payload).toString()
+          });
+        } else {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("Bad response: " + res.status);
+        }
       } else {
         // DEMO mode — no endpoint configured yet.
         console.warn("Summerville Fencing Pros: no LEAD_WEBHOOK_URL/FORMSPREE_URL set — running in demo mode.", payload);
