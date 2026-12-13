@@ -5,3 +5,9 @@ desktop.ini
 *.swp
 .vscode/
 .idea/
+
+# Secrets: never commit these (the Zapier hook URL lives in the Cloudflare Worker settings)
+.env
+.env.*
+.dev.vars
+lead-relay/.wrangler/

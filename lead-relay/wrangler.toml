@@ -1,0 +1,11 @@
+# Cloudflare Worker that receives this site's quote form and forwards it to Zapier.
+# Deploy: `npx wrangler deploy` from this folder, or paste worker.js into the dashboard editor.
+# The Zapier Catch Hook URL is a secret: `npx wrangler secret put ZAPIER_HOOK_URL`
+# (or dashboard > Settings > Variables and Secrets > add Secret). Never commit it.
+name = "summerville-lead-relay"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://summervillefencingpros.com,https://www.summervillefencingpros.com"
