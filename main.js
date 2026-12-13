@@ -6,9 +6,10 @@
 /* ------------------------------------------------------------------
    1) LEAD DESTINATION — paste your real endpoint(s) here.
    ------------------------------------------------------------------
-   Primary: a Zapier "Catch Hook" URL. When set, the form POSTs the
-   fields as JSON to it (Zap → Google Sheet + Gmail + Notion,
-   Source = "Form Submission").
+   Primary: the lead relay URL (Cloudflare Worker in lead-relay/). The
+   form POSTs the fields to it and the relay forwards them to the Zapier
+   Catch Hook (Zap → Google Sheet + Gmail + Notion, Source = "Form
+   Submission"). Never paste the Zapier hook URL itself into this file.
 
    Fallback: a Formspree form endpoint (e.g. "https://formspree.io/f/abcd1234").
    Used only if LEAD_WEBHOOK_URL is left blank. Formspree accepts the same
@@ -17,7 +18,11 @@
    Leave BOTH blank to run the form in DEMO mode (shows the success
    message without sending anywhere — handy for local testing).
    ------------------------------------------------------------------ */
-const LEAD_WEBHOOK_URL = "https://hooks.zapier.com/hooks/catch/24209228/wWxq7HnH4IV0ADVm/"; // Zapier Catch Hook (website lead -> email to jackson@wasatchgrowthgroup.com)
+// Lead relay: a small Cloudflare Worker (code in lead-relay/) that holds the
+// Zapier Catch Hook URL as a secret and forwards each lead to it, so the hook
+// URL never appears in this public repo or site. This is the deployed worker
+// URL. The Zap and its field names are unchanged.
+const LEAD_WEBHOOK_URL = "https://summerville-lead-relay.jacksonrsmith.workers.dev/";
 const FORMSPREE_URL    = ""; // <<< OPTIONAL: PASTE FORMSPREE ENDPOINT HERE
 
 /* ------------------------------ Mobile nav ------------------------------ */
@@ -80,7 +85,8 @@ const FORMSPREE_URL    = ""; // <<< OPTIONAL: PASTE FORMSPREE ENDPOINT HERE
       timeline: form.timeline.value,
       source: "Form Submission",
       submittedAt: new Date().toISOString(),
-      pageUrl: window.location.href
+      pageUrl: window.location.href,
+      company_website: form.company_website ? form.company_website.value : "" // honeypot, bots fill it
     };
 
     const endpoint = LEAD_WEBHOOK_URL || FORMSPREE_URL;
@@ -88,14 +94,14 @@ const FORMSPREE_URL    = ""; // <<< OPTIONAL: PASTE FORMSPREE ENDPOINT HERE
     try {
       if (endpoint) {
         if (endpoint === LEAD_WEBHOOK_URL) {
-          // Zapier Catch Hook: URL-encoded "simple" request with no-cors avoids a CORS
-          // preflight. The response is opaque, so a network error is the only failure signal.
-          await fetch(endpoint, {
+          // Lead relay: URL-encoded POST. The relay answers with CORS headers for
+          // this site, so a failed send now shows the error box instead of a false success.
+          const res = await fetch(endpoint, {
             method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
             body: new URLSearchParams(payload).toString()
           });
+          if (!res.ok) throw new Error("Lead relay returned " + res.status);
         } else {
           const res = await fetch(endpoint, {
             method: "POST",

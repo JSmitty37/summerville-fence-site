@@ -1,0 +1,10 @@
+# Secret scanning rules for this repo (used by the gitleaks GitHub Action
+# and the optional pre-commit hook). Default rules plus a Zapier hook rule.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "zapier-catch-hook"
+description = "Zapier Catch Hook URL (lets anyone post into the Zap)"
+regex = '''hooks\.zapier\.com/hooks/catch/\d+/[A-Za-z0-9]+'''
+keywords = ["hooks.zapier.com"]

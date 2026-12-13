@@ -32,9 +32,10 @@ site/
 
 Search the code for these and replace:
 
-1. **Lead webhook URL** — in `main.js`, set `LEAD_WEBHOOK_URL` to your Zapier **Catch Hook**
-   URL. (Optional: set `FORMSPREE_URL` as a fallback.) If both are left blank, the form runs in
-   **demo mode** — it shows the success message but sends nothing. See "Wiring up the form" below.
+1. **Lead relay URL** — in `main.js`, `LEAD_WEBHOOK_URL` is the deployed **lead relay** worker
+   URL (see "Lead relay" below), never the Zapier hook URL itself. (Optional: set
+   `FORMSPREE_URL` as a fallback.) If both are left blank, the form runs in **demo mode** — it
+   shows the success message but sends nothing.
 2. **Phone** — set to the call-tracking number **(843) 968-7745** throughout. If it changes,
    search `18439687745` and `(843) 968-7745`. (No email is published on the site by design —
    all contact routes to the phone.)
@@ -47,7 +48,7 @@ Search the code for these and replace:
 
 ## Wiring up the form (Zapier Catch Hook)
 
-The form `POST`s the fields as JSON:
+The form `POST`s these fields (URL-encoded) to the lead relay, which forwards them to Zapier:
 
 ```json
 {
@@ -59,10 +60,36 @@ The form `POST`s the fields as JSON:
 }
 ```
 
-To capture it: create a new Zap → **Webhooks by Zapier → Catch Hook** trigger → copy the hook
-URL into `LEAD_WEBHOOK_URL` in `main.js` → add actions to your existing **Google Sheet + Gmail
+To capture it: create a new Zap → **Webhooks by Zapier → Catch Hook** trigger → put the hook
+URL in the relay worker's `ZAPIER_HOOK_URL` **secret** (not in this repo) → add actions to your existing **Google Sheet + Gmail
 + Notion** (Source = "Form Submission"). ⚠️ For the Notion step use **"Create Data Source Item"**
 (not "Create Page"), same as the Facebook lead Zap.
+
+## Lead relay (keeps the Zapier webhook out of the code)
+
+The quote form no longer posts straight to Zapier. It posts to **`lead-relay/`**, a small
+Cloudflare Worker that holds the Zapier Catch Hook URL as a **secret** and forwards each lead.
+Anything a browser posts to is public, so the hook URL must never be in this repo or the site.
+
+The relay also:
+- drops bot posts that fill the hidden `company_website` honeypot field,
+- only accepts posts from this site's own domain (`ALLOWED_ORIGINS`),
+- rejects posts with no phone or email,
+- forwards the same field names as before, so the Zap mapping doesn't change.
+
+**Setup (once):**
+1. Cloudflare dashboard → Workers & Pages → Create → Worker. Name it as in
+   `lead-relay/wrangler.toml`, paste in `lead-relay/worker.js`, deploy.
+   (Or from `lead-relay/`: `npx wrangler deploy`.)
+2. Worker → Settings → Variables and Secrets:
+   - add **Secret** `ZAPIER_HOOK_URL` = the Zapier Catch Hook URL,
+   - add **Text** variables `ALLOWED_ORIGINS` (and `THANK_YOU_URL` if set) from `wrangler.toml`.
+3. The site posts to the deployed worker's workers.dev URL (set in the JS and form actions).
+   That URL is not a secret. If the worker or subdomain is renamed, update it everywhere.
+
+**Secret scanning:** `.github/workflows/secret-scan.yml` runs gitleaks (rules in
+`.gitleaks.toml`, including Zapier hook URLs) on every push and pull request. Optional local
+check before each commit: `pip install pre-commit && pre-commit install`.
 
 ---
 
