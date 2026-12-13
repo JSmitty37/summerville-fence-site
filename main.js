@@ -20,9 +20,9 @@
    ------------------------------------------------------------------ */
 // Lead relay: a small Cloudflare Worker (code in lead-relay/) that holds the
 // Zapier Catch Hook URL as a secret and forwards each lead to it, so the hook
-// URL never appears in this public repo or site. Set this to the deployed
-// worker URL (replace REPLACE-ME). The Zap and its field names are unchanged.
-const LEAD_WEBHOOK_URL = "https://summerville-lead-relay.REPLACE-ME.workers.dev/";
+// URL never appears in this public repo or site. This is the deployed worker
+// URL. The Zap and its field names are unchanged.
+const LEAD_WEBHOOK_URL = "https://summerville-lead-relay.jacksonrsmith.workers.dev/";
 const FORMSPREE_URL    = ""; // <<< OPTIONAL: PASTE FORMSPREE ENDPOINT HERE
 
 /* ------------------------------ Mobile nav ------------------------------ */

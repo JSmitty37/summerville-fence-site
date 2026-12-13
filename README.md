@@ -84,8 +84,8 @@ The relay also:
 2. Worker → Settings → Variables and Secrets:
    - add **Secret** `ZAPIER_HOOK_URL` = the Zapier Catch Hook URL,
    - add **Text** variables `ALLOWED_ORIGINS` (and `THANK_YOU_URL` if set) from `wrangler.toml`.
-3. Replace `REPLACE-ME` everywhere in this repo with the worker's workers.dev subdomain, so the
-   site posts to the deployed worker URL. That URL is not a secret.
+3. The site posts to the deployed worker's workers.dev URL (set in the JS and form actions).
+   That URL is not a secret. If the worker or subdomain is renamed, update it everywhere.
 
 **Secret scanning:** `.github/workflows/secret-scan.yml` runs gitleaks (rules in
 `.gitleaks.toml`, including Zapier hook URLs) on every push and pull request. Optional local
