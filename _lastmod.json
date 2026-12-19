@@ -1,10 +1,10 @@
 {
  "index.html": {
-  "date": "2026-12-14",
-  "sha256": "118a3e2260b135d967f8dec51c4a340555ae2bc674a24c491d1182fce0847ae7"
+  "date": "2026-12-19",
+  "sha256": "5d24532fb9278cf59ffdd70a1b8762aa25adbb5bc7f5ccb64fbe09b32b68ca57"
  },
  "privacy.html": {
-  "date": "2026-12-14",
-  "sha256": "d5472c1fe9834d13bcf184df8c9618182cae0ecee30f125c0e257355720d4fdb"
+  "date": "2026-12-19",
+  "sha256": "a5e6acfa3f88b45fcc79cde5091b9c6075095e9d9dafb4fb500b4ad373725705"
  }
 }
