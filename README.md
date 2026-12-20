@@ -36,9 +36,8 @@ Search the code for these and replace:
    URL (see "Lead relay" below), never the Zapier hook URL itself. (Optional: set
    `FORMSPREE_URL` as a fallback.) If both are left blank, the form runs in **demo mode** — it
    shows the success message but sends nothing.
-2. **Phone** — set to the call-tracking number **(843) 968-7745** throughout. If it changes,
-   search `18439687745` and `(843) 968-7745`. (No email is published on the site by design —
-   all contact routes to the phone.)
+2. **Phone** — none. The site is form-only: every call to action points to the quote form
+   (`#quote`), and no phone number or email is published.
 3. **Photos** — the `images/` folder holds **stock** fence photos (compressed from the project's
    `Stock Photos/`). Replace with real Summerville job photos when available. Keep the same
    filenames to avoid touching the HTML, and update the `alt` text in `index.html` to match.
@@ -167,12 +166,11 @@ works, but a server better matches production for the `fetch()` form submit.)
 - Descriptive `<title>` + meta description targeting "fence company / installation Summerville SC"
 - Single `<h1>`; keyword-rich `<h2>`/`<h3>` (service + location)
 - **JSON-LD** `LocalBusiness` (HomeAndConstructionBusiness / GeneralContractor) with
-  `areaServed`, `telephone`, and a service catalog
+  `areaServed` and a service catalog (no phone field)
 - `sitemap.xml`, `robots.txt`, canonical URL, Open Graph + Twitter cards, SVG favicon
 - Semantic HTML5 landmarks, `alt` text on all images, labeled form fields, WCAG-AA contrast
 - Lazy-loaded compressed images, preloaded hero, system font (no web-font request), minimal JS
 
 ### After launch (do these once live)
 - Add the site as a property in **Google Search Console** and submit `sitemap.xml`.
-- Create/claim the **Google Business Profile** and keep NAP (name, phone) consistent with the footer.
 - Swap stock photos for real job photos and gather real reviews before adding a testimonials section.
