@@ -101,9 +101,6 @@ h3 { font-size: 1.2rem; font-weight: 700; }
 .main-nav a:hover { color: #fff; text-decoration: none; }
 
 .header-actions { display: flex; align-items: center; gap: 12px; }
-.phone-link { display: none; align-items: center; gap: 7px; color: #fff; font-weight: 700; }
-.phone-link svg { color: var(--amber-500); }
-.phone-link:hover { text-decoration: none; color: var(--amber-500); }
 .header-actions .btn-primary { display: none; }
 
 .nav-toggle {
@@ -206,7 +203,6 @@ h3 { font-size: 1.2rem; font-weight: 700; }
 .quote-inner { display: grid; grid-template-columns: 1fr; gap: 34px; align-items: start; }
 .quote-intro h2 { color: #fff; }
 .quote-intro > p { color: rgba(255, 255, 255, .90); font-size: 1.05rem; }
-.quote-phone { color: var(--amber-500); font-weight: 700; white-space: nowrap; }
 .quote-points { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; }
 .quote-points li { position: relative; padding-left: 28px; color: rgba(255, 255, 255, .92); font-weight: 600; }
 .quote-points li::before {
@@ -233,6 +229,7 @@ h3 { font-size: 1.2rem; font-weight: 700; }
 .lead-form .btn-block { margin-top: 6px; }
 .consent { font-size: .82rem; color: var(--ink-soft); text-align: center; margin: 14px 0 0; }
 
+.form-status[hidden] { display: none !important; }
 .form-status { margin-top: 18px; padding: 16px 18px; border-radius: 10px; font-size: .96rem; }
 .form-status a { font-weight: 700; }
 .form-success { background: var(--green-050); border: 1px solid var(--green-600); color: var(--green-800); display: flex; flex-direction: column; gap: 4px; }
@@ -257,13 +254,13 @@ h3 { font-size: 1.2rem; font-weight: 700; }
 .footer-bottom a { color: rgba(255, 255, 255, .82); }
 
 /* ------------------------------ Mobile call bar ------------------------------ */
-.mobile-call-bar {
+.mobile-cta-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
   display: flex; align-items: center; justify-content: center; gap: 9px;
   background: var(--amber-500); color: #241a05; font-weight: 800;
   padding: 14px; box-shadow: 0 -2px 12px rgba(0, 0, 0, .18);
 }
-.mobile-call-bar:hover { text-decoration: none; }
+.mobile-cta-bar:hover { text-decoration: none; }
 body { padding-bottom: 0; }
 
 /* ------------------------------ Responsive ------------------------------ */
@@ -277,7 +274,6 @@ body { padding-bottom: 0; }
 
 @media (min-width: 900px) {
   .main-nav { display: flex; }
-  .phone-link { display: inline-flex; }
   .header-actions .btn-primary { display: inline-flex; }
   .nav-toggle { display: none; }
   .card-grid { grid-template-columns: repeat(4, 1fr); }
@@ -285,11 +281,11 @@ body { padding-bottom: 0; }
   .quote-inner { grid-template-columns: 1fr 1.05fr; gap: 48px; }
   .hero-content { padding: 96px 20px 104px; }
   .section { padding: 84px 0; }
-  .mobile-call-bar { display: none; }
+  .mobile-cta-bar { display: none; }
 }
 
 @media (max-width: 899px) {
-  body { padding-bottom: 54px; } /* room for mobile call bar */
+  body { padding-bottom: 54px; } /* room for mobile quote bar */
 }
 
 @media (prefers-reduced-motion: reduce) {
