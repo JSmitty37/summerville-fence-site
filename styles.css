@@ -42,6 +42,8 @@ body {
 img { max-width: 100%; display: block; }
 a { color: var(--green-700); text-decoration: none; }
 a:hover { text-decoration: underline; }
+/* Links inside body text are underlined so they do not rely on color alone */
+main p a:not(.btn), main li a:not(.btn), .footer-bottom p a { text-decoration: underline; text-underline-offset: 2px; }
 
 .container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
 
@@ -125,7 +127,7 @@ h3 { font-size: 1.2rem; font-weight: 700; }
 .hero-media img { width: 100%; height: 100%; object-fit: cover; }
 .hero-overlay {
   position: absolute; inset: 0; z-index: 1;
-  background: linear-gradient(180deg, rgba(20, 33, 26, .58) 0%, rgba(20, 33, 26, .70) 55%, rgba(20, 33, 26, .82) 100%);
+  background: linear-gradient(180deg, rgba(20, 33, 26, .68) 0%, rgba(20, 33, 26, .74) 55%, rgba(20, 33, 26, .82) 100%);
 }
 .hero-content { position: relative; z-index: 2; padding: 70px 20px 78px; max-width: 780px; }
 .hero-eyebrow {
