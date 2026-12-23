@@ -1,7 +1,7 @@
 {
  "index.html": {
   "date": "2026-12-22",
-  "sha256": "4d879d14f090c4b3c65d99c6e4cf538205c6bbda26c5aa708db769e9a55b8fc8"
+  "sha256": "01338b982b170576f988bdd7561d7bb3be02b23190c3de51ad4cb75c64de5243"
  },
  "privacy.html": {
   "date": "2026-12-22",
@@ -9,6 +9,6 @@
  },
  "terms.html": {
   "date": "2026-12-22",
-  "sha256": "56f2492249ff148510279d4d1b96170b37addbe8934e1169bd34952680247e88"
+  "sha256": "a6031d5718ea799e27b4f03fa49d13e68a7134f2f6f811cbfdec463c96ceeb6f"
  }
 }
